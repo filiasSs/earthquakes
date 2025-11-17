@@ -1,0 +1,21 @@
+CREATE OR REPLACE tABLE earthquake_data.daily_quakes_by_magnituted as (
+ SELECT
+  DATE(TIMESTAMP_MILLIS(CAST(time AS INT64))) AS event_date,
+  CASE
+    WHEN CAST(mag AS FLOAT64) < 3.5 THEN '<3.5'
+    WHEN CAST(mag AS FLOAT64) BETWEEN 3.5 AND 4.4 THEN '3.5–4.4'
+    WHEN CAST(mag AS FLOAT64) >= 4.5 THEN '≥4.5'
+    ELSE 'Unknown'
+  END AS magnitude,
+  COUNT(*) AS event_count,
+  AVG(CAST(depth_km AS FLOAT64)) AS avg_depth_km
+FROM
+  `earthquake_data.earthquakes_raw`
+WHERE
+  time IS NOT NULL
+GROUP BY
+  event_date,
+  magnitude
+
+
+)
